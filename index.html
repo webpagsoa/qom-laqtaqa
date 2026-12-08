@@ -338,7 +338,7 @@
     .board-tile.revealed .t-qom { font-size: 1.85rem; font-weight: 900; color: var(--tierra); margin: 0.3rem 0; }
     .board-tile.revealed .t-es { font-size: 1.25rem; font-weight: 700; color: var(--monte); }
 
-    /* MODO 3: ARMA LA PALABRA EN QOM */
+    /* MODO 3: ARMAR PALABRA EN QOM */
     .scramble-box {
       background: var(--blanco);
       border: 3px solid var(--monte);
@@ -396,7 +396,7 @@
       min-height: 2.2rem;
     }
 
-    /* MODO DOCENTE (MODAL / PANEL) */
+    /* MODO DOCENTE (PANEL) */
     .hidden { display: none !important; }
 
     .teacher-panel {
@@ -515,7 +515,7 @@
     </div>
 
     <div class="header-actions">
-      <button class="btn btn-outline" id="btnToggleTeacher" onclick="toggleTeacherMode()">🔐 Modo Docente</button>
+      <button class="btn btn-outline" id="btnToggleTeacher" onclick="toggleTeacherMode()">✏️ Modo Docente</button>
     </div>
   </header>
 
@@ -719,15 +719,14 @@
     ];
 
     const STORAGE_KEY = 'qom_laqtaqa_data_v1';
-    const TEACHER_PIN = '1234';
 
     let units = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_DATA));
     let currentUnitIndex = 0;
     let currentCardIndex = 0;
     let currentMode = 'cards';
     let isTeacherOpen = false;
-    let isTeacherUnlocked = false;
     let scores = { A: 0, B: 0 };
+    let hasUnsavedBackup = false;
 
     // Estado juego Armar Palabra
     let scramIndex = 0;
@@ -736,7 +735,26 @@
     let scramSelected = [];
 
     function saveToStorage() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
+        hasUnsavedBackup = true;
+        updateBackupWarning();
+      } catch (e) {
+        alert('No se pudo guardar en la memoria del navegador. Descargá una copia (.json) para no perder los cambios.');
+      }
+    }
+
+    function updateBackupWarning() {
+      let badge = document.getElementById('backupWarning');
+      if (!badge) {
+        badge = document.createElement('div');
+        badge.id = 'backupWarning';
+        badge.style.cssText = 'background:#FFF3CD; color:#664D03; border:2px solid #FFECB5; padding:0.65rem 1rem; border-radius:10px; margin-bottom:1rem; font-weight:700;';
+        badge.textContent = '⚠️ Tenés cambios nuevos guardados en esta PC. Recordá tocar "Descargar Copia (.json)" antes de irte.';
+        const panel = document.getElementById('teacherView');
+        panel.insertBefore(badge, panel.children[1]);
+      }
+      badge.classList.toggle('hidden', !hasUnsavedBackup);
     }
 
     function updateScore(team, delta) {
@@ -926,24 +944,20 @@
       initScramble();
     }
 
-    // --- MODO DOCENTE ---
+    // --- MODO DOCENTE (ACCESO DIRECTO SIN CLAVE) ---
     function toggleTeacherMode() {
-      if (!isTeacherOpen && !isTeacherUnlocked) {
-        const pin = prompt('Ingresá la clave docente (por defecto: 1234):');
-        if (pin !== TEACHER_PIN) {
-          if (pin !== null) alert('Clave incorrecta.');
-          return;
-        }
-        isTeacherUnlocked = true;
-      }
       isTeacherOpen = !isTeacherOpen;
       document.getElementById('teacherView').classList.toggle('hidden', !isTeacherOpen);
       document.getElementById('aulaView').classList.toggle('hidden', isTeacherOpen);
       document.getElementById('aulaToolbar').classList.toggle('hidden', isTeacherOpen);
-      document.getElementById('btnToggleTeacher').textContent = isTeacherOpen ? '🏫 Volver al Aula' : '🔐 Modo Docente';
+      document.getElementById('btnToggleTeacher').textContent = isTeacherOpen ? '🏫 Volver al Aula' : '✏️ Modo Docente';
 
-      if (isTeacherOpen) renderTeacherPanel();
-      else renderAll();
+      if (isTeacherOpen) {
+        renderTeacherPanel();
+        updateBackupWarning();
+      } else {
+        renderAll();
+      }
     }
 
     function renderTeacherPanel() {
@@ -1060,6 +1074,8 @@
       a.download = 'qom-laqtaqa-clases.json';
       a.click();
       URL.revokeObjectURL(url);
+      hasUnsavedBackup = false;
+      updateBackupWarning();
     }
 
     function importData(event) {
@@ -1095,6 +1111,11 @@
     function renderAll() {
       renderUnitButtons();
       setMode(currentMode);
+    }
+
+    // Solicitar almacenamiento persistente para evitar borrado automático del navegador
+    if (navigator.storage && navigator.storage.persist) {
+      navigator.storage.persist().catch(() => {});
     }
 
     // Registro del Service Worker para funcionamiento sin internet
