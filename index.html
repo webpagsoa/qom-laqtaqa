@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#A64B2A">
+  <title>Qom L'aqtaqa — Aula Intercultural</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root {
+      --tierra: #A64B2A;
+      --tierra-oscura: #7D351B;
+      --monte: #2E5A36;
+      --monte-claro: #437A4D;
+      --chaguar: #D99B52;
+      --chaguar-suave: #F3E2C7;
+      --fondo: #FAF6F0;
+      --texto: #231F1E;
+      --blanco: #FFFFFF;
+      --borde: #D8CBB8;
+      --sombra: 0 6px 18px rgba(35, 31, 30, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--fondo);
+      color: var(--texto);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+    }
+
+    /* Guarda geométrica inspirada en tejidos de chaguar y cestería Qom */
+    .guarda-qom {
+      height: 14px;
+      width: 100%;
+      background-color: var(--tierra);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpolygon points='20,1 38,7 20,13 2,7' fill='none' stroke='%23D99B52' stroke-width='2'/%3E%3Ccircle cx='20' cy='7' r='2' fill='%23FAF6F0'/%3E%3C/svg%3E");
+      background-repeat: repeat-x;
+    }
+
+    header {
+      background: var(--blanco);
+      border-bottom: 3px solid var(--chaguar);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      background: var(--tierra);
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: var(--blanco);
+      font-weight: 800;
+      font-size: 1.1rem;
+      border: 2px solid var(--chaguar);
+    }
+
+    .brand h1 {
+      font-size: 1.65rem;
+      color: var(--tierra-oscura);
+      letter-spacing: 0.5px;
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--monte);
+      font-weight: 600;
+    }
+
+    /* Marcador de Equipos para el Aula */
+    .scoreboard {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      background: var(--chaguar-suave);
+      padding: 0.45rem 1rem;
+      border-radius: 14px;
+      border: 2px solid var(--chaguar);
+    }
+
+    .team {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+
+    .team-btn {
+      background: var(--monte);
+      color: white;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .team-btn.minus { background: #8C7A6B; }
+    .team-score {
+      background: var(--blanco);
+      padding: 0.2rem 0.65rem;
+      border-radius: 8px;
+      min-width: 38px;
+      text-align: center;
+      font-size: 1.25rem;
+      color: var(--tierra-oscura);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    button.btn {
+      padding: 0.65rem 1.1rem;
+      border-radius: 10px;
+      border: none;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    button.btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--tierra); color: var(--blanco); }
+    .btn-secondary { background: var(--monte); color: var(--blanco); }
+    .btn-outline { background: var(--blanco); color: var(--tierra-oscura); border: 2px solid var(--tierra); }
+    .btn-chaguar { background: var(--chaguar); color: var(--texto); }
+
+    /* Navegación de Unidades y Modos */
+    .toolbar {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1rem auto 0;
+      padding: 0 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .unit-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .unit-pill {
+      padding: 0.6rem 1.1rem;
+      border-radius: 999px;
+      border: 2px solid var(--borde);
+      background: var(--blanco);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      color: var(--texto);
+    }
+
+    .unit-pill.active {
+      background: var(--monte);
+      color: var(--blanco);
+      border-color: var(--monte);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 0.5rem;
+      background: #EAE2D5;
+      padding: 0.35rem;
+      border-radius: 12px;
+    }
+
+    .mode-tab {
+      padding: 0.55rem 1rem;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: transparent;
+      color: var(--texto);
+    }
+
+    .mode-tab.active {
+      background: var(--blanco);
+      color: var(--tierra-oscura);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    /* Contenedor Principal */
+    main {
+      max-width: 1200px;
+      width: 100%;
+      margin: 1.25rem auto 2rem;
+      padding: 0 1.5rem;
+      flex: 1;
+    }
+
+    /* MODO 1: PIZARRA DE TARJETAS (PROYECTOR) */
+    .flashcard-stage {
+      background: var(--blanco);
+      border: 3px solid var(--chaguar);
+      border-radius: 24px;
+      padding: 2rem;
+      box-shadow: var(--sombra);
+      text-align: center;
+      position: relative;
+    }
+
+    .card-counter {
+      position: absolute;
+      top: 1.2rem;
+      right: 1.5rem;
+      background: var(--chaguar-suave);
+      padding: 0.35rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 800;
+      color: var(--tierra-oscura);
+    }
+
+    .card-emoji {
+      font-size: 6rem;
+      margin: 0.5rem 0;
+      line-height: 1.1;
+    }
+
+    .word-qom {
+      font-size: clamp(2.8rem, 6vw, 4.8rem);
+      font-weight: 900;
+      color: var(--tierra);
+      margin: 0.5rem 0;
+      letter-spacing: 1px;
+    }
+
+    .word-hint {
+      font-size: 1.2rem;
+      color: #6B5E55;
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    .word-es-box {
+      margin: 1rem auto;
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .word-es {
+      font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+      font-weight: 700;
+      color: var(--monte);
+      background: #EDF5EE;
+      padding: 0.5rem 2rem;
+      border-radius: 14px;
+      border: 2px dashed var(--monte);
+    }
+
+    .card-controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .card-controls .btn {
+      font-size: 1.2rem;
+      padding: 0.9rem 1.8rem;
+    }
+
+    /* MODO 2: TABLERO NUMERADO PARA EL AULA */
+    .grid-board {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .board-tile {
+      background: var(--tierra);
+      color: var(--blanco);
+      border-radius: 18px;
+      min-height: 180px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      border: 4px solid var(--chaguar);
+      box-shadow: var(--sombra);
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .board-tile:hover { transform: translateY(-4px); }
+
+    .board-tile .tile-num {
+      font-size: 3.5rem;
+      font-weight: 900;
+      color: var(--chaguar-suave);
+    }
+
+    .board-tile.revealed {
+      background: var(--blanco);
+      color: var(--texto);
+      border-color: var(--monte);
+    }
+
+    .board-tile.revealed .t-emoji { font-size: 3rem; }
+    .board-tile.revealed .t-qom { font-size: 1.85rem; font-weight: 900; color: var(--tierra); margin: 0.3rem 0; }
+    .board-tile.revealed .t-es { font-size: 1.25rem; font-weight: 700; color: var(--monte); }
+
+    /* MODO 3: ARMA LA PALABRA EN QOM */
+    .scramble-box {
+      background: var(--blanco);
+      border: 3px solid var(--monte);
+      border-radius: 24px;
+      padding: 2rem;
+      text-align: center;
+      box-shadow: var(--sombra);
+    }
+
+    .slots-row, .letters-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.65rem;
+      margin: 1.5rem 0;
+    }
+
+    .letter-slot {
+      width: 64px;
+      height: 74px;
+      border-bottom: 5px solid var(--tierra);
+      background: var(--fondo);
+      border-radius: 10px 10px 0 0;
+      font-size: 2.5rem;
+      font-weight: 900;
+      color: var(--tierra-oscura);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .letter-tile {
+      width: 64px;
+      height: 68px;
+      background: var(--chaguar);
+      color: var(--texto);
+      border: none;
+      border-radius: 12px;
+      font-size: 2.2rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #A87232;
+    }
+
+    .letter-tile:disabled {
+      opacity: 0.25;
+      cursor: default;
+      box-shadow: none;
+    }
+
+    .feedback-banner {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-top: 1rem;
+      min-height: 2.2rem;
+    }
+
+    /* MODO DOCENTE (MODAL / PANEL) */
+    .hidden { display: none !important; }
+
+    .teacher-panel {
+      background: var(--blanco);
+      border: 3px solid var(--tierra);
+      border-radius: 20px;
+      padding: 1.8rem;
+      box-shadow: var(--sombra);
+    }
+
+    .teacher-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 2px solid var(--borde);
+      padding-bottom: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .qom-keyboard {
+      background: var(--chaguar-suave);
+      padding: 0.75rem;
+      border-radius: 12px;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .qom-key {
+      background: var(--blanco);
+      border: 2px solid var(--tierra);
+      border-radius: 8px;
+      padding: 0.4rem 0.85rem;
+      font-size: 1.25rem;
+      font-weight: 800;
+      cursor: pointer;
+      color: var(--tierra-oscura);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: var(--tierra-oscura);
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 0.65rem;
+      border: 2px solid var(--borde);
+      border-radius: 8px;
+      font-size: 1.05rem;
+    }
+
+    .word-list-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+    }
+
+    .word-list-table th, .word-list-table td {
+      padding: 0.7rem;
+      border-bottom: 1px solid var(--borde);
+      text-align: left;
+    }
+
+    .word-list-table th {
+      background: var(--fondo);
+      color: var(--tierra-oscura);
+    }
+
+    @media (max-width: 768px) {
+      .scoreboard { width: 100%; justify-content: space-around; }
+      .letter-slot, .letter-tile { width: 48px; height: 54px; font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="guarda-qom"></div>
+
+  <header>
+    <div class="brand">
+      <div class="brand-logo">QOM</div>
+      <div>
+        <h1>Qom L'aqtaqa</h1>
+        <span>Aula Intercultural Bilingüe • Gran Chaco</span>
+      </div>
+    </div>
+
+    <!-- Marcador de equipos para dinamizar el aula -->
+    <div class="scoreboard" title="Marcador de puntos para juegos en clase">
+      <div class="team">
+        <span>🐆 Yaguareté</span>
+        <button class="team-btn minus" onclick="updateScore('A', -1)">-</button>
+        <span class="team-score" id="scoreA">0</span>
+        <button class="team-btn" onclick="updateScore('A', 1)">+</button>
+      </div>
+      <div class="team">
+        <span>🦫 Carpincho</span>
+        <button class="team-btn minus" onclick="updateScore('B', -1)">-</button>
+        <span class="team-score" id="scoreB">0</span>
+        <button class="team-btn" onclick="updateScore('B', 1)">+</button>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-outline" id="btnToggleTeacher" onclick="toggleTeacherMode()">🔐 Modo Docente</button>
+    </div>
+  </header>
+
+  <!-- Barra de Unidades y Modos de Aula -->
+  <div class="toolbar" id="aulaToolbar">
+    <div class="unit-selector" id="unitButtons"></div>
+
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="cards" onclick="setMode('cards')">📇 Pizarrón</button>
+      <button class="mode-tab" data-mode="board" onclick="setMode('board')">🔢 Tablero</button>
+      <button class="mode-tab" data-mode="scramble" onclick="setMode('scramble')">🧩 Armar Palabra</button>
+    </div>
+  </div>
+
+  <main>
+    <!-- VISTA AULA -->
+    <section id="aulaView">
+      <!-- MODO 1: TARJETAS GRANDES -->
+      <div id="viewCards" class="flashcard-stage">
+        <div class="card-counter" id="cardCounter">1 / 6</div>
+        <div class="card-emoji" id="cardEmoji">👋</div>
+        <div class="word-qom" id="cardQom">'Anaxat</div>
+        <div class="word-hint" id="cardHint">Pronuncia el docente y repite la clase</div>
+
+        <div class="word-es-box">
+          <div class="word-es hidden" id="cardEs">Hola / Saludo</div>
+        </div>
+
+        <div class="card-controls">
+          <button class="btn btn-outline" onclick="prevCard()">⬅️ Anterior</button>
+          <button class="btn btn-chaguar" id="btnReveal" onclick="toggleReveal()">👁️ Mostrar en Español</button>
+          <button class="btn btn-primary" onclick="nextCard()">Siguiente ➡️</button>
+        </div>
+      </div>
+
+      <!-- MODO 2: TABLERO DE NÚMEROS -->
+      <div id="viewBoard" class="hidden">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+          <p style="font-weight:700; color:var(--tierra-oscura);">Elegí un número para descubrir la palabra en Qom:</p>
+          <button class="btn btn-outline" onclick="renderBoard()">🔄 Mezclar y Tapar</button>
+        </div>
+        <div class="grid-board" id="boardGrid"></div>
+      </div>
+
+      <!-- MODO 3: ARMAR PALABRA -->
+      <div id="viewScramble" class="scramble-box hidden">
+        <p style="font-weight:700; color:var(--monte); font-size:1.15rem;">¿Cómo se escribe en Qom?</p>
+        <div style="font-size:3.5rem; margin:0.4rem 0;" id="scramEmoji">🐆</div>
+        <h2 style="font-size:2.2rem; color:var(--tierra-oscura);" id="scramEs">Yaguareté</h2>
+
+        <div class="slots-row" id="scramSlots"></div>
+        <div class="letters-row" id="scramLetters"></div>
+
+        <div class="feedback-banner" id="scramFeedback"></div>
+
+        <div class="card-controls">
+          <button class="btn btn-outline" onclick="resetScrambleWord()">↩️ Borrar letras</button>
+          <button class="btn btn-secondary" onclick="nextScrambleWord()">Siguiente palabra ➡️</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISTA DOCENTE -->
+    <section id="teacherView" class="teacher-panel hidden">
+      <div class="teacher-header">
+        <div>
+          <h2 style="color:var(--tierra-oscura);">Panel Docente — Edición de Contenidos</h2>
+          <p style="font-size:0.95rem; color:#5A504A;">Adaptá la escritura a la variante local y guardá una copia de seguridad.</p>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          <button class="btn btn-secondary" onclick="exportData()">💾 Descargar Copia (.json)</button>
+          <label class="btn btn-outline" style="cursor:pointer;">
+            📂 Cargar Copia
+            <input type="file" accept=".json" onchange="importData(event)" style="display:none;">
+          </label>
+          <button class="btn btn-outline" onclick="resetDefaultData()">♻️ Restaurar Base</button>
+          <button class="btn btn-primary" onclick="toggleTeacherMode()">✅ Volver al Aula</button>
+        </div>
+      </div>
+
+      <!-- Teclado virtual de signos Qom -->
+      <div class="qom-keyboard">
+        <span style="font-weight:700; font-size:0.9rem; color:var(--tierra-oscura);">Insertar signo Qom en palabra:</span>
+        <button type="button" class="qom-key" onclick="insertQomChar('\'')">' (glotal)</button>
+        <button type="button" class="qom-key" onclick="insertQomChar('q')">q</button>
+        <button type="button" class="qom-key" onclick="insertQomChar('x')">x</button>
+        <button type="button" class="qom-key" onclick="insertQomChar('ỹ')">ỹ</button>
+        <button type="button" class="qom-key" onclick="insertQomChar('ñ')">ñ</button>
+        <button type="button" class="qom-key" onclick="insertQomChar('hu')">hu</button>
+      </div>
+
+      <!-- Crear nueva unidad -->
+      <div style="background:var(--fondo); padding:1rem; border-radius:12px; margin-bottom:1.5rem; display:flex; flex-wrap:wrap; gap:0.8rem; align-items:end;">
+        <div class="form-group" style="flex:1; min-width:220px;">
+          <label>Crear nueva temática / unidad</label>
+          <input type="text" id="newUnitName" placeholder="Ej: Colores del Monte">
+        </div>
+        <button class="btn btn-secondary" onclick="addUnit()">➕ Agregar Unidad</button>
+      </div>
+
+      <!-- Agregar / Editar Palabra -->
+      <h3 style="margin-bottom:0.8rem; color:var(--monte);">Agregar o editar palabra en la unidad actual</h3>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Unidad</label>
+          <select id="teacherUnitSelect" onchange="selectUnitFromTeacher(this.value)"></select>
+        </div>
+        <div class="form-group">
+          <label>Escritura en Qom</label>
+          <input type="text" id="inputQom" placeholder="Ej: Qom">
+        </div>
+        <div class="form-group">
+          <label>Significado en Español</label>
+          <input type="text" id="inputEs" placeholder="Ej: Persona / Pueblo Qom">
+        </div>
+        <div class="form-group">
+          <label>Ícono / Emoji</label>
+          <input type="text" id="inputEmoji" placeholder="Ej: 🌿" maxlength="4">
+        </div>
+        <div class="form-group">
+          <label>Nota o guía para el docente (opcional)</label>
+          <input type="text" id="inputNote" placeholder="Ej: Saludo de la mañana">
+        </div>
+      </div>
+      <input type="hidden" id="editIndex" value="-1">
+      <button class="btn btn-primary" onclick="saveWord()">💾 Guardar Palabra</button>
+      <button class="btn btn-outline hidden" id="btnCancelEdit" onclick="cancelEdit()">Cancelar edición</button>
+
+      <!-- Tabla de palabras de la unidad -->
+      <table class="word-list-table">
+        <thead>
+          <tr>
+            <th>Ícono</th>
+            <th>Qom L'aqtaqa</th>
+            <th>Español</th>
+            <th>Nota</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="teacherWordTable"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <div class="guarda-qom" style="margin-top:auto;"></div>
+
+  <script>
+    // Base pedagógica inicial (editable por el docente de San Martín)
+    const DEFAULT_DATA = [
+      {
+        id: 'u1',
+        title: '1. Saludos y Encuentro',
+        words: [
+          { qom: "'Anaxat", es: "Hola / Buen día", emoji: "👋", note: "Saludo cordial al encontrarse" },
+          { qom: "¿Qami' cha'ayi?", es: "¿Cómo estás?", emoji: "😊", note: "Pregunta de cortesía" },
+          { qom: "Ayim no'on", es: "Estoy bien", emoji: "👍", note: "Respuesta positiva" },
+          { qom: "La'axaỹaxac", es: "Gracias / Agradecimiento", emoji: "🙏", note: "Expresión de gratitud" },
+          { qom: "Qom", es: "Persona / Nuestro pueblo", emoji: "🤝", note: "Identidad del pueblo Qom" },
+          { qom: "Qanqo'ot", es: "Hasta luego / Nos vemos", emoji: "🌅", note: "Despedida" }
+        ]
+      },
+      {
+        id: 'u2',
+        title: '2. Animales del Monte',
+        words: [
+          { qom: "Qiyoc", es: "Yaguareté / Tigre", emoji: "🐆", note: "Gran felino del monte chaqueño" },
+          { qom: "Huaxaỹaq", es: "Carpincho / Aguará", emoji: "🦫", note: "Fauna de ríos y esteros" },
+          { qom: "Nsoq", es: "Tatú / Mulita", emoji: "🦔", note: "Animal característico del Chaco" },
+          { qom: "Mañic", es: "Ñandú / Suri", emoji: "🦤", note: "Ave corredora del campo" },
+          { qom: "Ele'", es: "Loro / Cotorra", emoji: "🦜", note: "Ave muy presente en el monte" },
+          { qom: "Niyax", es: "Pez / Dorado", emoji: "🐟", note: "Habitante del río Bermejo" },
+          { qom: "Pioq", es: "Perro", emoji: "🐕", note: "Compañero del hogar" }
+        ]
+      },
+      {
+        id: 'u3',
+        title: '3. Familia y Comunidad',
+        words: [
+          { qom: "Late'e", es: "Madre / Mamá", emoji: "👩", note: "Vínculo familiar" },
+          { qom: "Lta'a", es: "Padre / Papá", emoji: "👨", note: "Vínculo familiar" },
+          { qom: "Lapi'", es: "Abuelo / Anciano sabio", emoji: "👴", note: "Portador de la memoria oral" },
+          { qom: "Late'e lapi'", es: "Abuela", emoji: "👵", note: "Portadora de la memoria oral" },
+          { qom: "Nogot", es: "Niño / Niña", emoji: "🧒", note: "Infancia" },
+          { qom: "Nataxala'", es: "Maestro / Guía", emoji: "🧑🏽‍🏫", note: "Quien enseña en la comunidad" }
+        ]
+      },
+      {
+        id: 'u4',
+        title: '4. Números y Naturaleza',
+        words: [
+          { qom: "'Onolec", es: "Uno (1)", emoji: "1️⃣", note: "Número 1" },
+          { qom: "Dosolqa", es: "Dos (2)", emoji: "2️⃣", note: "Número 2" },
+          { qom: "Huaxaỹaqat", es: "Tres (3)", emoji: "3️⃣", note: "Número 3" },
+          { qom: "No'oxona", es: "Agua", emoji: "💧", note: "Elemento vital" },
+          { qom: "Noreq", es: "Fuego", emoji: "🔥", note: "Fogón comunitario" },
+          { qom: "Nala'", es: "Sol", emoji: "☀️", note: "Astro del día" },
+          { qom: "Caa'xoic", es: "Luna", emoji: "🌙", note: "Astro de la noche" },
+          { qom: "Qo'oic", es: "Árbol / Quebracho", emoji: "🌳", note: "Árbol sagrado del Chaco" }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'qom_laqtaqa_data_v1';
+    const TEACHER_PIN = '1234';
+
+    let units = JSON.parse(localStorage.getItem(STORAGE_KEY)) || JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let currentUnitIndex = 0;
+    let currentCardIndex = 0;
+    let currentMode = 'cards';
+    let isTeacherOpen = false;
+    let isTeacherUnlocked = false;
+    let scores = { A: 0, B: 0 };
+
+    // Estado juego Armar Palabra
+    let scramIndex = 0;
+    let scramTarget = '';
+    let scramPool = [];
+    let scramSelected = [];
+
+    function saveToStorage() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(units));
+    }
+
+    function updateScore(team, delta) {
+      scores[team] = Math.max(0, scores[team] + delta);
+      document.getElementById('score' + team).textContent = scores[team];
+    }
+
+    function renderUnitButtons() {
+      const container = document.getElementById('unitButtons');
+      container.innerHTML = '';
+      units.forEach((u, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'unit-pill' + (idx === currentUnitIndex ? ' active' : '');
+        btn.textContent = u.title;
+        btn.onclick = () => {
+          currentUnitIndex = idx;
+          currentCardIndex = 0;
+          scramIndex = 0;
+          renderAll();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(t => {
+        t.classList.toggle('active', t.dataset.mode === mode);
+      });
+      document.getElementById('viewCards').classList.toggle('hidden', mode !== 'cards');
+      document.getElementById('viewBoard').classList.toggle('hidden', mode !== 'board');
+      document.getElementById('viewScramble').classList.toggle('hidden', mode !== 'scramble');
+
+      if (mode === 'cards') renderCard();
+      if (mode === 'board') renderBoard();
+      if (mode === 'scramble') initScramble();
+    }
+
+    // --- MODO 1: PIZARRÓN ---
+    function renderCard() {
+      const words = units[currentUnitIndex]?.words || [];
+      if (!words.length) {
+        document.getElementById('cardEmoji').textContent = '📭';
+        document.getElementById('cardQom').textContent = 'Unidad vacía';
+        document.getElementById('cardEs').textContent = 'Agregá palabras desde el Modo Docente';
+        document.getElementById('cardEs').classList.remove('hidden');
+        document.getElementById('cardCounter').textContent = '0 / 0';
+        return;
+      }
+      if (currentCardIndex >= words.length) currentCardIndex = 0;
+      const item = words[currentCardIndex];
+      document.getElementById('cardCounter').textContent = `${currentCardIndex + 1} / ${words.length}`;
+      document.getElementById('cardEmoji').textContent = item.emoji || '🌿';
+      document.getElementById('cardQom').textContent = item.qom;
+      document.getElementById('cardHint').textContent = item.note || 'Pronuncia el docente y repite toda la clase';
+      document.getElementById('cardEs').textContent = item.es;
+      document.getElementById('cardEs').classList.add('hidden');
+      document.getElementById('btnReveal').textContent = '👁️ Mostrar en Español';
+    }
+
+    function toggleReveal() {
+      const el = document.getElementById('cardEs');
+      const hidden = el.classList.toggle('hidden');
+      document.getElementById('btnReveal').textContent = hidden ? '👁️ Mostrar en Español' : '🙈 Ocultar Español';
+    }
+
+    function nextCard() {
+      const len = units[currentUnitIndex].words.length;
+      if (!len) return;
+      currentCardIndex = (currentCardIndex + 1) % len;
+      renderCard();
+    }
+
+    function prevCard() {
+      const len = units[currentUnitIndex].words.length;
+      if (!len) return;
+      currentCardIndex = (currentCardIndex - 1 + len) % len;
+      renderCard();
+    }
+
+    // --- MODO 2: TABLERO NUMERADO ---
+    function renderBoard() {
+      const grid = document.getElementById('boardGrid');
+      grid.innerHTML = '';
+      const words = [...(units[currentUnitIndex]?.words || [])].sort(() => Math.random() - 0.5);
+
+      words.forEach((w, idx) => {
+        const tile = document.createElement('div');
+        tile.className = 'board-tile';
+        tile.innerHTML = `<div class="tile-num">${idx + 1}</div><small>Tocar para abrir</small>`;
+        tile.onclick = () => {
+          if (!tile.classList.contains('revealed')) {
+            tile.classList.add('revealed');
+            tile.innerHTML = `
+              <div class="t-emoji">${w.emoji || '🌿'}</div>
+              <div class="t-qom">${w.qom}</div>
+              <div class="t-es">${w.es}</div>
+            `;
+          }
+        };
+        grid.appendChild(tile);
+      });
+    }
+
+    // --- MODO 3: ARMAR PALABRA ---
+    function initScramble() {
+      const words = units[currentUnitIndex]?.words || [];
+      if (!words.length) return;
+      if (scramIndex >= words.length) scramIndex = 0;
+
+      const item = words[scramIndex];
+      document.getElementById('scramEmoji').textContent = item.emoji || '🌿';
+      document.getElementById('scramEs').textContent = item.es;
+      document.getElementById('scramFeedback').textContent = '';
+
+      scramTarget = item.qom;
+      const chars = scramTarget.split('');
+      scramPool = chars
+        .map((c, i) => ({ char: c, id: i, used: false }))
+        .sort(() => Math.random() - 0.5);
+      scramSelected = [];
+      renderScrambleUI();
+    }
+
+    function renderScrambleUI() {
+      const slotsDiv = document.getElementById('scramSlots');
+      const lettersDiv = document.getElementById('scramLetters');
+      slotsDiv.innerHTML = '';
+      lettersDiv.innerHTML = '';
+
+      for (let i = 0; i < scramTarget.length; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'letter-slot';
+        slot.textContent = scramSelected[i] ? scramSelected[i].char : '';
+        slot.onclick = () => {
+          if (scramSelected[i]) {
+            const removed = scramSelected.splice(i, 1)[0];
+            const poolObj = scramPool.find(p => p.id === removed.id);
+            if (poolObj) poolObj.used = false;
+            document.getElementById('scramFeedback').textContent = '';
+            renderScrambleUI();
+          }
+        };
+        slotsDiv.appendChild(slot);
+      }
+
+      scramPool.forEach((p) => {
+        const btn = document.createElement('button');
+        btn.className = 'letter-tile';
+        btn.textContent = p.char === ' ' ? '␣' : p.char;
+        btn.disabled = p.used;
+        btn.onclick = () => {
+          p.used = true;
+          scramSelected.push(p);
+          renderScrambleUI();
+          checkScrambleResult();
+        };
+        lettersDiv.appendChild(btn);
+      });
+    }
+
+    function checkScrambleResult() {
+      if (scramSelected.length === scramTarget.length) {
+        const attempt = scramSelected.map(s => s.char).join('');
+        const fb = document.getElementById('scramFeedback');
+        if (attempt === scramTarget) {
+          fb.style.color = 'var(--monte)';
+          fb.textContent = `🎉 ¡La'axaỹaxac! Correcto: ${scramTarget}`;
+        } else {
+          fb.style.color = 'var(--tierra)';
+          fb.textContent = '🤔 Revisemos las letras e intentemos de nuevo';
+        }
+      }
+    }
+
+    function resetScrambleWord() {
+      scramPool.forEach(p => p.used = false);
+      scramSelected = [];
+      document.getElementById('scramFeedback').textContent = '';
+      renderScrambleUI();
+    }
+
+    function nextScrambleWord() {
+      const len = units[currentUnitIndex].words.length;
+      if (!len) return;
+      scramIndex = (scramIndex + 1) % len;
+      initScramble();
+    }
+
+    // --- MODO DOCENTE ---
+    function toggleTeacherMode() {
+      if (!isTeacherOpen && !isTeacherUnlocked) {
+        const pin = prompt('Ingresá la clave docente (por defecto: 1234):');
+        if (pin !== TEACHER_PIN) {
+          if (pin !== null) alert('Clave incorrecta.');
+          return;
+        }
+        isTeacherUnlocked = true;
+      }
+      isTeacherOpen = !isTeacherOpen;
+      document.getElementById('teacherView').classList.toggle('hidden', !isTeacherOpen);
+      document.getElementById('aulaView').classList.toggle('hidden', isTeacherOpen);
+      document.getElementById('aulaToolbar').classList.toggle('hidden', isTeacherOpen);
+      document.getElementById('btnToggleTeacher').textContent = isTeacherOpen ? '🏫 Volver al Aula' : '🔐 Modo Docente';
+
+      if (isTeacherOpen) renderTeacherPanel();
+      else renderAll();
+    }
+
+    function renderTeacherPanel() {
+      const select = document.getElementById('teacherUnitSelect');
+      select.innerHTML = '';
+      units.forEach((u, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = u.title;
+        if (i === currentUnitIndex) opt.selected = true;
+        select.appendChild(opt);
+      });
+
+      const tbody = document.getElementById('teacherWordTable');
+      tbody.innerHTML = '';
+      const words = units[currentUnitIndex]?.words || [];
+      words.forEach((w, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-size:1.5rem;">${w.emoji || '🌿'}</td>
+          <td style="font-weight:800; color:var(--tierra);">${w.qom}</td>
+          <td>${w.es}</td>
+          <td style="font-size:0.9rem; color:#666;">${w.note || '-'}</td>
+          <td>
+            <button class="btn btn-outline" style="padding:0.3rem 0.6rem; font-size:0.85rem;" onclick="editWord(${idx})">✏️ Editar</button>
+            <button class="btn btn-primary" style="padding:0.3rem 0.6rem; font-size:0.85rem;" onclick="deleteWord(${idx})">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectUnitFromTeacher(val) {
+      currentUnitIndex = parseInt(val, 10);
+      cancelEdit();
+      renderTeacherPanel();
+    }
+
+    function insertQomChar(ch) {
+      const input = document.getElementById('inputQom');
+      const start = input.selectionStart || input.value.length;
+      const end = input.selectionEnd || input.value.length;
+      input.value = input.value.substring(0, start) + ch + input.value.substring(end);
+      input.focus();
+      input.setSelectionRange(start + ch.length, start + ch.length);
+    }
+
+    function addUnit() {
+      const name = document.getElementById('newUnitName').value.trim();
+      if (!name) return;
+      units.push({ id: 'u' + Date.now(), title: name, words: [] });
+      currentUnitIndex = units.length - 1;
+      document.getElementById('newUnitName').value = '';
+      saveToStorage();
+      renderTeacherPanel();
+    }
+
+    function saveWord() {
+      const qom = document.getElementById('inputQom').value.trim();
+      const es = document.getElementById('inputEs').value.trim();
+      const emoji = document.getElementById('inputEmoji').value.trim() || '🌿';
+      const note = document.getElementById('inputNote').value.trim();
+      const editIdx = parseInt(document.getElementById('editIndex').value, 10);
+
+      if (!qom || !es) {
+        alert('Completá al menos la palabra en Qom y su significado en Español.');
+        return;
+      }
+
+      const entry = { qom, es, emoji, note };
+      if (editIdx >= 0) {
+        units[currentUnitIndex].words[editIdx] = entry;
+      } else {
+        units[currentUnitIndex].words.push(entry);
+      }
+
+      saveToStorage();
+      cancelEdit();
+      renderTeacherPanel();
+    }
+
+    function editWord(idx) {
+      const w = units[currentUnitIndex].words[idx];
+      document.getElementById('inputQom').value = w.qom;
+      document.getElementById('inputEs').value = w.es;
+      document.getElementById('inputEmoji').value = w.emoji;
+      document.getElementById('inputNote').value = w.note || '';
+      document.getElementById('editIndex').value = idx;
+      document.getElementById('btnCancelEdit').classList.remove('hidden');
+    }
+
+    function cancelEdit() {
+      document.getElementById('inputQom').value = '';
+      document.getElementById('inputEs').value = '';
+      document.getElementById('inputEmoji').value = '';
+      document.getElementById('inputNote').value = '';
+      document.getElementById('editIndex').value = '-1';
+      document.getElementById('btnCancelEdit').classList.add('hidden');
+    }
+
+    function deleteWord(idx) {
+      if (confirm('¿Eliminar esta palabra de la unidad?')) {
+        units[currentUnitIndex].words.splice(idx, 1);
+        saveToStorage();
+        renderTeacherPanel();
+      }
+    }
+
+    function exportData() {
+      const blob = new Blob([JSON.stringify(units, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'qom-laqtaqa-clases.json';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (Array.isArray(parsed)) {
+            units = parsed;
+            currentUnitIndex = 0;
+            saveToStorage();
+            renderTeacherPanel();
+            alert('¡Clases cargadas correctamente!');
+          }
+        } catch (err) {
+          alert('El archivo seleccionado no es válido.');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefaultData() {
+      if (confirm('¿Restaurar las 4 unidades originales? Se perderán los cambios locales no exportados.')) {
+        units = JSON.parse(JSON.stringify(DEFAULT_DATA));
+        currentUnitIndex = 0;
+        saveToStorage();
+        renderTeacherPanel();
+      }
+    }
+
+    function renderAll() {
+      renderUnitButtons();
+      setMode(currentMode);
+    }
+
+    // Registro del Service Worker para funcionamiento sin internet
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
